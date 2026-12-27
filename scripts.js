@@ -1668,6 +1668,8 @@
       { id: "21", name: "Cardamom",      price: 55, img: "images/jaad/products-styled/21.jpg" },
       { id: "7",  name: "Espresso",      price: 65, img: "images/jaad/products-styled/7.jpg" },
     ]
+      // "You may also like" never offers a sold-out product.
+      .filter((p) => !isSoldOut(p.id))
       // ONE card design across the whole site (Ahmed, 2026-08-17): the drawer
       // upsell now renders the canonical product card (recentCardHTML, which
       // mirrors components.product_widget / Figma 9946:16778) instead of the
@@ -3962,6 +3964,7 @@
      Icons: Hugeicons free set (MIT), PackageOutOfStock, Notification01, Tick02.
      --------------------------------------------------------------- */
   // Dark Roasted Coffee, Dark Roasted with Cardamom, Walnut, Turmeric.
+  // KEEP IN STEP with SOLD_OUT_IDS in build/catalog.py.
   const SOLD_OUT_IDS = { "3": 1, "6": 1, "12": 1, "14": 1 };
   function isSoldOut(id) {
     return !!SOLD_OUT_IDS[String(id)];
@@ -5107,7 +5110,16 @@
     if (!btn) return;
     const on = !!notifyIds[btn.getAttribute("data-notify")];
     btn.classList.toggle("is-on", on);
-    btn.setAttribute("aria-label", t(on ? "هنبلغك أول ما يتوفر" : "بلغني لما يتوفر"));
+    const text = t(on ? "هنبلغك أول ما يتوفر" : "بلغني لما يتوفر");
+    // The product page's button spells it out; the card's bell only names it.
+    const label = btn.querySelector("[data-notify-label]");
+    if (!label) {
+      btn.setAttribute("aria-label", text);
+      return;
+    }
+    label.textContent = text;
+    // The palettes repaint .bg-cta with !important, so the class itself goes.
+    ["bg-cta", "hover:bg-cta-hover", "text-white"].forEach((c) => btn.classList.toggle(c, !on));
   }
 
   function setNotify(id) {
@@ -5127,14 +5139,15 @@
   }
 
   function prepareNotify(sheet, btn) {
-    const card = btn.closest("[data-product]");
-    const title = card.querySelector("[data-product-title]");
-    const weight = card.querySelector("[data-product-weight]");
-    const img = card.querySelector("img");
-    notifyFor = { id: btn.getAttribute("data-notify"), name: (title || card).textContent.trim(), btn: btn };
+    // The sticky bar sits outside the product's own box, hence the fallback.
+    const card = btn.closest("[data-product]") || document.querySelector("[data-product][data-record-view]");
+    const title = card.querySelector("[data-product-title], h1");
+    const img = card.querySelector("img[data-img-scene]");
+    const id = btn.getAttribute("data-notify");
+    notifyFor = { id: id, name: title ? title.textContent.trim() : card.dataset.name, btn: btn };
     sheet.querySelector("[data-notify-name]").textContent = notifyFor.name;
-    sheet.querySelector("[data-notify-weight]").textContent = weight ? weight.textContent.trim() : "";
-    sheet.querySelector("[data-notify-img]").src = img ? img.currentSrc || img.src : "";
+    sheet.querySelector("[data-notify-weight]").textContent = weightOf(id);
+    sheet.querySelector("[data-notify-img]").src = img ? img.currentSrc || img.src : card.dataset.image;
     sheet.querySelector("[data-notify-ask]").hidden = false;
     sheet.querySelector("[data-notify-done]").hidden = true;
     notifyError(sheet, false);
@@ -5204,6 +5217,58 @@
       notifyPlay = null;
       setTimeout(() => playNotify(id), 250);
     }
+  }
+
+  /* ---------------------------------------------------------------
+     Sold out on the PRODUCT PAGE (Ahmed, 2026-12-27)
+
+     The photographs stay at full strength, unlike the cards: here the shopper
+     came to look at this product. What changes is everything that sells it.
+     The price greys with the tag beside it, the counter and "buy now" become
+     one "notify me" button, and the sticky bar does the same. The delivery
+     promise and the points pill go, because neither can happen today.
+
+     On a phone the price is a full screen below the gallery, so the tag also
+     sits on the photo there (styles.css hides it from lg).
+     --------------------------------------------------------------- */
+  function notifyButtonHTML(id, cls) {
+    return '<button type="button" data-notify="' + esc(String(id)) + '" class="oos-notify bg-cta hover:bg-cta-hover text-white ' + cls + '">' +
+      '<span class="oos-notify__ic">' + ICON_BELL + ICON_TICK + "</span><span data-notify-label></span></button>";
+  }
+
+  function syncProductStock() {
+    const block = document.querySelector("[data-buy-block]");
+    const host = block && block.closest("[data-product]");
+    if (host && isSoldOut(host.dataset.id)) {
+      const id = host.dataset.id;
+      const bar = document.querySelector("[data-sticky-buybar]");
+      if (!host.classList.contains("is-sold")) {
+        host.classList.add("is-sold");
+        [...block.children].forEach((el) => (el.hidden = true));
+        block.insertAdjacentHTML("beforeend", notifyButtonHTML(id, "oos-notify--lg"));
+        const price = host.querySelector("[data-price-display]");
+        if (price) price.insertAdjacentHTML("afterend", oosTagHTML("oos-tag--lg"));
+        const plate = document.querySelector("[data-gallery-plate]");
+        if (plate) plate.insertAdjacentHTML("beforeend", oosTagHTML("oos-tag--photo oos-tag--gallery"));
+        const promise = host.querySelector(".delivery-note");
+        if (promise) promise.hidden = true;
+        const points = host.querySelector('img[src*="points-3d"]');
+        if (points) points.closest(".badge-neutral").parentElement.hidden = true;
+        if (bar) {
+          bar.classList.add("is-sold");
+          const buy = bar.querySelector("[data-sticky-buy]");
+          bar.querySelector("[data-sticky-step]").parentElement.hidden = true;
+          buy.hidden = true;
+          buy.insertAdjacentHTML("afterend", notifyButtonHTML(id, "oos-notify--bar"));
+        }
+      }
+      [host, bar].forEach((el) => el && paintNotify(el.querySelector("[data-notify]")));
+    }
+
+    // Re-read on every pass, so a language switch reaches the tags as well.
+    document.querySelectorAll(".is-sold .oos-tag, .oos-tag--gallery").forEach((tag) => {
+      tag.lastChild.nodeValue = t("نفدت الكمية");
+    });
   }
 
   function syncCardSteppers(scope) {
@@ -5944,6 +6009,7 @@
     // product page's buy block is the same case for the same reason.
     syncCardSteppers();
     syncBuyBlock();
+    syncProductStock();
 
     /*
      * Keyed reconcile rather than innerHTML replacement. Blowing the list away
@@ -6500,7 +6566,9 @@
         const box = bundleAdd.closest("[data-bundle]");
         if (!box) return;
         const picks = [];
-        const base = productFrom(box);
+        // Only a box that declares a base folds the viewed product in. The
+        // related list never does, even where it sits inside the product's box.
+        const base = "bundleBase" in box.dataset ? productFrom(box) : null;
         if (base) picks.push(base);
         box.querySelectorAll("[data-bundle-item]").forEach((row) => {
           const check = row.querySelector("[data-bundle-check]");

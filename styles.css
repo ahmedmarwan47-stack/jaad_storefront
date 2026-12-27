@@ -6459,16 +6459,16 @@ html .product-widget--sm.is-oos .price-sticker { box-shadow: 2px 3px 0 #CFCFCB !
 .oos-bell:hover { background: #F4F4F2; }
 .oos-bell__ic { display: grid; }
 .oos-bell__ic > svg { grid-area: 1 / 1; }
-.oos-bell .notify-tick { opacity: 0; }
+[data-notify] .notify-tick { opacity: 0; }
 .oos-bell.is-on { background: #E9F3E6; border-color: #ACD574; cursor: default; }
-.oos-bell.is-on .notify-bell { opacity: 0; }
-.oos-bell.is-on .notify-tick { opacity: 1; }
+[data-notify].is-on .notify-bell { opacity: 0; }
+[data-notify].is-on .notify-tick { opacity: 1; }
 .notify-tick path { stroke-dasharray: 1; }
 
 /* The feedback: the bell rings and leaves, the tick draws itself in. */
 .oos-bell.is-playing { animation: notify-press 0.45s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.oos-bell.is-playing .notify-bell { transform-origin: 50% 10%; animation: notify-ring 0.35s ease-in both; }
-.oos-bell.is-playing .notify-tick path,
+[data-notify].is-playing .notify-bell { transform-origin: 50% 10%; animation: notify-ring 0.35s ease-in both; }
+[data-notify].is-playing .notify-tick path,
 .notify-done__badge .notify-tick path { animation: notify-draw 0.4s 0.3s cubic-bezier(0.65, 0, 0.35, 1) both; }
 
 .notify-done__badge {
@@ -6498,10 +6498,48 @@ html .product-widget--sm.is-oos .price-sticker { box-shadow: 2px 3px 0 #CFCFCB !
 @keyframes notify-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   .oos-bell.is-playing,
-  .oos-bell.is-playing .notify-bell,
-  .oos-bell.is-playing .notify-tick path,
+  [data-notify].is-playing .notify-bell,
+  [data-notify].is-playing .notify-tick path,
   .notify-done__badge,
   .notify-done__badge .notify-tick path { animation: none; }
+}
+
+/* Product page. The gallery photographs are never dimmed. */
+.oos-tag--lg { height: 32px; font-size: 14px; line-height: 20px; }
+@media (min-width: 1024px) { .oos-tag--gallery { display: none; } }
+html .is-sold [data-price-display],
+html[data-btn] .is-sold [data-price-display],
+html[data-btn] .sticky-buybar.is-sold .price-sticker {
+  background-color: #EDEDEB !important;
+  color: #595959 !important;
+  box-shadow: 3px 5px 0 #CFCFCB !important;
+}
+html[data-btn] .sticky-buybar.is-sold .price-sticker { box-shadow: 2px 3px 0 #CFCFCB !important; }
+.oos-notify {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid transparent;
+  border-radius: 16px; /* the site's button corner */
+  font-weight: 600;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.oos-notify--lg { width: 100%; height: 60px; padding-inline: 12px; font-size: 16px; line-height: 24px; }
+@media (min-width: 640px) { .oos-notify--lg { font-size: 18px; line-height: 28px; } }
+.oos-notify--bar { flex: 1 0 auto; height: 44px; padding-inline: 20px; font-size: 14px; line-height: 20px; white-space: nowrap; }
+@media (min-width: 640px) { .oos-notify--bar { flex-grow: 0; } }
+.oos-notify__ic { display: grid; width: 24px; height: 24px; flex: none; }
+.oos-notify--bar .oos-notify__ic { width: 20px; height: 20px; }
+.oos-notify__ic > svg { grid-area: 1 / 1; }
+.oos-notify.is-on { background: #E9F3E6; border-color: #ACD574; color: #29612F; cursor: default; }
+.oos-notify.is-playing .oos-notify__ic { animation: notify-press 0.45s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { .oos-notify.is-playing .oos-notify__ic { animation: none; } }
+
+/* The stacked layout shows its own copy, after the buy row. */
+@media (max-width: 1023px) {
+  html .story-fb-scene,
+  html .story-fb-plain { display: none !important; }
 }
 
 /* Cart drawer and cart page */
