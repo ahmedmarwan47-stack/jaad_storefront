@@ -3769,10 +3769,11 @@
     }
 
     function subtotal() {
-      return items.reduce((s, it) => s + Number(it.price) * it.qty, 0);
+      // A sold-out line stays in the basket but is never charged for.
+      return items.reduce((s, it) => s + (isSoldOut(it.id) ? 0 : Number(it.price) * it.qty), 0);
     }
     function count() {
-      return items.reduce((s, it) => s + it.qty, 0);
+      return items.reduce((s, it) => s + (isSoldOut(it.id) ? 0 : it.qty), 0);
     }
 
     function emit(reason, product) {
@@ -3897,6 +3898,28 @@
   function weightOf(id, w) {
     const g = w != null ? w : WEIGHT_BY_ID[String(id)];
     return g ? g + " " + t("جم") : "";
+  }
+
+  /* ---------------------------------------------------------------
+     Out of stock (Ahmed, 2026-12-27: "option A")
+
+     EXAMPLE DATA. catalog.json carries no stock field, so these four ids are
+     simply out of stock (Ahmed, 2026-12-27: "just leave some products out of
+     stock"). Replace the list with real stock before launch. isSoldOut() is
+     the one question every surface asks, so the cards, the drawer, the cart
+     page and the totals all follow it.
+
+     Icons: Hugeicons free set (MIT), PackageOutOfStock + ShoppingCartRemove01.
+     --------------------------------------------------------------- */
+  // Dark Roasted Coffee, Dark Roasted with Cardamom, Walnut, Turmeric.
+  const SOLD_OUT_IDS = { "3": 1, "6": 1, "12": 1, "14": 1 };
+  function isSoldOut(id) {
+    return !!SOLD_OUT_IDS[String(id)];
+  }
+  const ICON_OOS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6708 8.83693 21.0123C4.94564 19.3734 3 18.5539 3 17.1754V7.54234M12 22C12.8182 22 13.5998 21.6708 15.1631 21.0123C19.0544 19.3734 21 18.5539 21 17.1754V7.54234M12 22V12.0292M21 7.54234C21 8.15478 20.1984 8.54152 18.5953 9.315L15.6741 10.7244C13.8712 11.5943 12.9697 12.0292 12 12.0292M21 7.54234C21 6.9299 20.1984 6.54316 18.5953 5.76969L17 5M3 7.54234C3 8.15478 3.80157 8.54152 5.40472 9.315L8.32592 10.7244C10.1288 11.5943 11.0303 12.0292 12 12.0292M3 7.54234C3 6.9299 3.80157 6.54317 5.40472 5.76969L7 5M6 13.0263L8 14.0234"/><path d="M10 2L12 4M12 4L14 6M12 4L10 6M12 4L14 2"/></svg>';
+  const ICON_CART_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full" aria-hidden="true"><path d="M10.5 20.25C10.5 20.6642 10.1642 21 9.75 21C9.33579 21 9 20.6642 9 20.25C9 19.8358 9.33579 19.5 9.75 19.5C10.1642 19.5 10.5 19.8358 10.5 20.25Z"/><path d="M19 20.25C19 20.6642 18.6642 21 18.25 21C17.8358 21 17.5 20.6642 17.5 20.25C17.5 19.8358 17.8358 19.5 18.25 19.5C18.6642 19.5 19 19.8358 19 20.25Z"/><path d="M2 3H2.20664C3.53124 3 4.19354 3 4.6255 3.40221C5.05746 3.80441 5.10464 4.46503 5.19902 5.78626L5.45035 9.30496C5.5924 11.2936 5.66342 12.2879 5.96476 13.0961C6.62531 14.8677 8.08229 16.2244 9.89648 16.757C10.7241 17 11.7267 17 13.7317 17C15.8373 17 16.9129 17 17.7646 16.7416C19.6822 16.1599 21.1828 14.6593 21.7645 12.7417C21.9077 12.2695 21.9716 11.7373 22 11M14 6H5.5"/><path d="M17 3L22 8M17 8L22 3"/></svg>';
+  function oosTagHTML(cls) {
+    return '<span class="oos-tag' + (cls ? " " + cls : "") + '"><span class="oos-tag__ic">' + ICON_OOS + "</span>" + esc(t("نفدت الكمية")) + "</span>";
   }
 
   const PLAIN_BY_ID = {"1":"images/jaad/products/coffee-light-plain.png","2":"images/jaad/products/coffee-medium-plain.png","3":"images/jaad/products/coffee-dark-plain.png","4":"images/jaad/products/coffee-light-cardamom.png","5":"images/jaad/products/coffee-medium-cardamom.png","6":"images/jaad/products/coffee-dark-cardamom.png","7":"images/jaad/products/coffee-espresso.png","8":"images/jaad/products/nuts-cashew.png","9":"images/jaad/products/nuts-hazelnut.png","10":"images/jaad/products/nuts-pistachio.png","11":"images/jaad/products/nuts-almond.png","12":"images/jaad/products/nuts-walnut.png","13":"images/jaad/products/spices-chili.png","14":"images/jaad/products/spices-turmeric.png","15":"images/jaad/products/spices-ginger.png","16":"images/jaad/products/spices-coriander.png","17":"images/jaad/products/spices-nutmeg.png","18":"images/jaad/products/spices-cinnamon.png","19":"images/jaad/products/spices-paprika.png","20":"images/jaad/products/spices-black-pepper.png","21":"images/jaad/products/spices-cardamom.png","22":"images/jaad/products/spices-cloves.png","23":"images/jaad/products/spices-cumin.png","24":"images/jaad/products/spices-meat.png","25":"images/jaad/products/spices-chicken.png","26":"images/jaad/products/spices-fish.png"};
@@ -4856,6 +4879,29 @@
         ${priceStickerHTML(it.price * it.qty, "data-line-total")}
       </div>`;
     }
+    /* Sold out: same row, same grid. The counter gives way to the tag, since
+       there is no quantity left to choose, and Remove becomes its own button.
+       The price stays, greyed, because the line is not in the total. */
+    if (isSoldOut(it.id)) {
+      return `
+      <div class="is-oos flex items-stretch gap-3 py-4 border-divider border-b last:border-b-0" data-cart-line data-sold data-id="${esc(String(it.id))}">
+        <img src="${esc(it.image)}" alt="${esc(it.name)}" class="cart-thumb bg-cream shrink-0 rounded-lg w-[72px] h-[72px] sm:w-24 sm:h-24" />
+        <div class="flex flex-col flex-1 justify-between gap-1 min-w-0">
+          <div class="flex justify-between items-start gap-2">
+            <p class="oos-name flex-1 min-w-0 font-semibold text-sm line-clamp-2">${esc(it.name)}</p>
+            ${priceStickerHTML(it.price * it.qty, "data-line-total")}
+          </div>
+          <p class="mt-1 text-muted text-xs">${weightOf(it.id) ? esc(weightOf(it.id)) + " · " : ""}${esc(t("العدد"))}: <span class="latin" data-line-qty>${it.qty}</span></p>
+          <div class="flex flex-wrap justify-between items-center gap-1 sm:gap-2 mt-2">
+            <!-- Remove leads: it takes the counter's place, so what edits the line
+                 is always on the same side (Ahmed, 2026-12-27). -->
+            <!-- Icon only on phones, where the label would push it to a second line. -->
+            <button type="button" data-cart-remove aria-label="${esc(t("حذف"))}" class="oos-remove"><span class="w-5 h-5 sm:w-4 sm:h-4">${ICON.trash}</span><span class="hidden sm:inline">${esc(t("حذف"))}</span></button>
+            ${oosTagHTML()}
+          </div>
+        </div>
+      </div>`;
+    }
     return `
       <div class="flex items-stretch gap-3 py-4 border-divider border-b last:border-b-0" data-cart-line data-id="${esc(String(it.id))}">
         <!-- A SQUARE tile (Ahmed, 2026-08-23). It used to stretch to the row's
@@ -4956,6 +5002,27 @@
      Driven off `cart:change`, so a change made in the drawer repaints the
      cards and vice versa.
      --------------------------------------------------------------- */
+  /* Paint or clear the sold-out state on one product card: the tag on the
+     photo and the disabled cart button. The look lives in styles.css under
+     .is-oos. Runtime, not build-time, so every card renderer gets it. */
+  function syncCardStock(card, addBtn) {
+    if (!card.classList.contains("product-widget")) return false;
+    const sold = isSoldOut(card.dataset.id);
+    if (card.classList.contains("is-oos") === sold) return sold;
+    card.classList.toggle("is-oos", sold);
+    const photo = card.querySelector("a");
+    const old = card.querySelector(".oos-tag");
+    if (old) old.remove();
+    if (sold && photo) photo.insertAdjacentHTML("beforeend", oosTagHTML("oos-tag--photo"));
+    if (addBtn) {
+      addBtn.disabled = sold;
+      addBtn.setAttribute("aria-label", sold ? t("نفدت الكمية") : "Add to cart");
+      const glyph = addBtn.querySelector("span");
+      if (glyph) glyph.innerHTML = sold ? ICON_CART_OFF : ICON.cart;
+    }
+    return sold;
+  }
+
   function syncCardSteppers(scope) {
     (scope || document).querySelectorAll("[data-card-stepper]").forEach((stepper) => {
       const card = stepper.closest("[data-product]");
@@ -4964,7 +5031,7 @@
       // outer [data-product] host also contains the related-products rail,
       // whose cards have add buttons of their own.
       const addBtn = stepper.parentElement.querySelector("[data-add-to-cart]");
-      const it = Cart.find(card.dataset.id);
+      const it = syncCardStock(card, addBtn) ? null : Cart.find(card.dataset.id);
       stepper.hidden = !it;
       if (addBtn) addBtn.hidden = !!it;
       const num = stepper.querySelector("[data-card-qty]");
@@ -5659,9 +5726,14 @@
   }
 
   function renderCart() {
-    const items = Cart.items();
+    /* The locked checkout summary is a receipt of what is being bought, so a
+       sold-out line does not travel to it. */
+    const items = isCheckout() ? Cart.items().filter((it) => !isSoldOut(it.id)) : Cart.items();
+    const soldCount = items.filter((it) => isSoldOut(it.id)).length;
     const sub = Cart.subtotal();
-    const empty = items.length === 0;
+    const noLines = items.length === 0;
+    // Nothing BUYABLE: an empty basket, or one where every line is sold out.
+    const empty = items.length === soldCount;
     // Capped at the order's own worth — a 100 EGP wallet against a 60 EGP
     // basket discounts 60, it does not owe the shopper money.
     /* THE money math, in one place and in this order:
@@ -5701,19 +5773,47 @@
       // Drop the server-rendered rows the first time the store paints.
       host.querySelectorAll("[data-cart-static]").forEach((el) => el.remove());
       let emptyMsg = host.querySelector("[data-cart-empty]");
-      if (empty && !emptyMsg) {
+      if (noLines && !emptyMsg) {
         emptyMsg = document.createElement("div");
         emptyMsg.setAttribute("data-cart-empty", "");
         emptyMsg.innerHTML = cartEmptyHTML();
         host.appendChild(emptyMsg);
-      } else if (!empty && emptyMsg) {
+      } else if (!noLines && emptyMsg) {
         emptyMsg.remove();
       }
+
+      /* One notice above the lines, only while something is sold out. */
+      let notice = host.querySelector("[data-oos-notice]");
+      if (!soldCount) {
+        if (notice) notice.remove();
+        notice = null;
+      } else {
+        if (!notice) {
+          notice = document.createElement("p");
+          notice.className = "oos-notice";
+          notice.setAttribute("data-oos-notice", "");
+          notice.setAttribute("role", "status");
+        }
+        const msg = t(soldCount === 1
+          ? "منتج في سلتك نفدت كميته، ولم يُحسب في الإجمالي."
+          : "بعض المنتجات في سلتك نفدت كميتها، ولم تُحسب في الإجمالي.");
+        if (notice.dataset.msg !== msg) {
+          notice.dataset.msg = msg;
+          notice.innerHTML = '<span class="oos-notice__ic">' + ICON_OOS + "</span><span>" + esc(msg) + "</span>";
+        }
+        if (host.firstElementChild !== notice) host.insertBefore(notice, host.firstChild);
+      }
+      const lead = notice ? 1 : 0;
 
       const seen = {};
       items.forEach((it, i) => {
         seen[it.id] = true;
         let row = host.querySelector('[data-cart-line][data-id="' + CSS.escape(String(it.id)) + '"]');
+        // The two row shapes differ, so a change of stock rebuilds the row.
+        if (row && row.hasAttribute("data-sold") !== isSoldOut(it.id)) {
+          row.remove();
+          row = null;
+        }
         if (!row) {
           const tmp = document.createElement("div");
           tmp.innerHTML = cartLineHTML(it);
@@ -5736,7 +5836,7 @@
            removes. */
         syncLineDecrement(row, it.qty);
         // Keep DOM order in step with state order.
-        if (host.children[i] !== row) host.insertBefore(row, host.children[i] || null);
+        if (host.children[i + lead] !== row) host.insertBefore(row, host.children[i + lead] || null);
       });
 
       host.querySelectorAll("[data-cart-line]").forEach((row) => {
@@ -5757,7 +5857,8 @@
     document.querySelectorAll("[data-cart-discount]").forEach((el) => (el.textContent = "− " + egp(walletUsed)));
     document.querySelectorAll("[data-cart-promo-row]").forEach((el) => (el.hidden = !promo));
     document.querySelectorAll("[data-cart-promo-discount]").forEach((el) => (el.textContent = "− " + egp(promo)));
-    /* An EMPTY basket is the only thing that still blocks checkout. */
+    /* A basket with nothing buyable in it is the only thing that blocks
+       checkout. A sold-out line beside others does not: it is left behind. */
     document.querySelectorAll("[data-cart-checkout]").forEach((el) => {
       const blocked = empty;
       el.classList.toggle("pointer-events-none", blocked);
@@ -6268,6 +6369,13 @@
          where it used to need the separate حذف link: it names what went, so an
          accidental press is recoverable knowledge rather than a row that
          vanished. */
+      const drop = e.target.closest("[data-cart-remove]");
+      if (drop) {
+        Cart.remove(drop.closest("[data-cart-line]").dataset.id);
+        toast("تمت الإزالة من السلة", "info");
+        return;
+      }
+
       const step = e.target.closest("[data-cart-step]");
       if (step) {
         const line = step.closest("[data-cart-line]");

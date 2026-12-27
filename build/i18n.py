@@ -148,6 +148,9 @@ UI = {
 
     # --- best-seller headings
     "الأكثر مبيعاً": "Best selling",
+    "نفدت الكمية": "Out of stock",
+    "منتج في سلتك نفدت كميته، ولم يُحسب في الإجمالي.": "An item in your cart is out of stock. It isn’t included in your total.",
+    "بعض المنتجات في سلتك نفدت كميتها، ولم تُحسب في الإجمالي.": "Some items in your cart are out of stock. They aren’t included in your total.",
     "وصل حديثاً": "New arrivals",
 
     # --- promises strip
