@@ -149,6 +149,12 @@ UI = {
     # --- best-seller headings
     "الأكثر مبيعاً": "Best selling",
     "نفدت الكمية": "Out of stock",
+    "بلغني لما يتوفر": "Notify me when it’s back",
+    "هنبلغك أول ما يتوفر": "We’ll let you know when it’s back",
+    "بلغني": "Notify me",
+    "تمام، سجلنا طلبك!": "You’re on the list!",
+    "هنبعتلك على [email] أول ما [name] يرجع.": "We’ll email [email] as soon as [name] is back in stock.",
+    "اكتب بريد إلكتروني صحيح، زي name@example.com": "Enter a valid email, like name@example.com",
     "منتج في سلتك نفدت كميته، ولم يُحسب في الإجمالي.": "An item in your cart is out of stock. It isn’t included in your total.",
     "بعض المنتجات في سلتك نفدت كميتها، ولم تُحسب في الإجمالي.": "Some items in your cart are out of stock. They aren’t included in your total.",
     "وصل حديثاً": "New arrivals",

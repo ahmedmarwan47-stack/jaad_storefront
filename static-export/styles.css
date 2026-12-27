@@ -6406,8 +6406,6 @@ button[data-sticky-step]:active { transform: scale(0.88); }
     transition: none;
   }
 }
-
-
 /* ==========================================================================
    OUT OF STOCK (Ahmed, 2026-12-27: option A, the corner tag)
    ==========================================================================
@@ -6450,15 +6448,60 @@ html[data-btn] .is-oos .price-sticker {
 html .is-oos[data-cart-line] .price-sticker,
 html .product-widget--sm.is-oos .price-sticker { box-shadow: 2px 3px 0 #CFCFCB !important; }
 
-html .is-oos button[data-add-to-cart]:disabled,
-html[data-btn] .is-oos button[data-add-to-cart]:disabled {
-  background: #EDEDEB !important;
-  border: 1px solid #CFCFCB;
-  color: #767676 !important;
-  box-shadow: none !important;
-  transform: none !important;
-  opacity: 1;
-  cursor: not-allowed;
+/* "Notify me": the bell takes the cart button's place, size and corner. */
+.oos-bell {
+  border: 1px solid #C1C3C6;
+  border-radius: 16px; /* the site's button corner */
+  background: #fff;
+  color: #29612F;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.oos-bell:hover { background: #F4F4F2; }
+.oos-bell__ic { display: grid; }
+.oos-bell__ic > svg { grid-area: 1 / 1; }
+.oos-bell .notify-tick { opacity: 0; }
+.oos-bell.is-on { background: #E9F3E6; border-color: #ACD574; cursor: default; }
+.oos-bell.is-on .notify-bell { opacity: 0; }
+.oos-bell.is-on .notify-tick { opacity: 1; }
+.notify-tick path { stroke-dasharray: 1; }
+
+/* The feedback: the bell rings and leaves, the tick draws itself in. */
+.oos-bell.is-playing { animation: notify-press 0.45s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.oos-bell.is-playing .notify-bell { transform-origin: 50% 10%; animation: notify-ring 0.35s ease-in both; }
+.oos-bell.is-playing .notify-tick path,
+.notify-done__badge .notify-tick path { animation: notify-draw 0.4s 0.3s cubic-bezier(0.65, 0, 0.35, 1) both; }
+
+.notify-done__badge {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: #E9F3E6;
+  color: #29612F;
+  animation: notify-pop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.notify-input[aria-invalid="true"] { border-color: #A8200D; }
+
+@keyframes notify-ring {
+  0% { opacity: 1; transform: rotate(0); }
+  25% { opacity: 1; transform: rotate(16deg); }
+  55% { opacity: 1; transform: rotate(-14deg); }
+  100% { opacity: 0; transform: rotate(0) scale(0.6); }
+}
+@keyframes notify-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes notify-press { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.12); } }
+@keyframes notify-pop { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .oos-bell.is-playing,
+  .oos-bell.is-playing .notify-bell,
+  .oos-bell.is-playing .notify-tick path,
+  .notify-done__badge,
+  .notify-done__badge .notify-tick path { animation: none; }
 }
 
 /* Cart drawer and cart page */

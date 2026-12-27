@@ -2287,6 +2287,43 @@
       </div>
     </div>
 
+    <!-- "Notify me" for guests (Ahmed, 2026-12-27): email only, then a success
+         view in the same shell. See initNotify. -->
+    <div data-sheet="notify" class="bottom-sheet bottom-sheet--modal" role="dialog" aria-modal="true" aria-labelledby="notify-sheet-title">
+      <div class="xl:hidden bg-neutral-200 mx-auto mb-4 rounded-full w-10 h-1"></div>
+      <div data-notify-ask>
+        <div class="flex justify-between items-center mb-4">
+          <h2 id="notify-sheet-title" class="font-bold text-ink text-lg">${esc(t("بلغني لما يتوفر"))}</h2>
+          <button type="button" data-close class="place-items-center grid hover:bg-cream rounded-full w-9 h-9 -me-1.5 text-ink" aria-label="إغلاق"><span class="w-5 h-5">${ICON.close}</span></button>
+        </div>
+        <div class="flex items-center gap-3 mb-4">
+          <img data-notify-img alt="" class="cart-thumb bg-cream rounded-lg w-16 h-16 shrink-0" />
+          <div class="flex flex-col gap-1 min-w-0">
+            <p data-notify-name class="font-semibold text-ink text-sm"></p>
+            <p data-notify-weight class="text-muted text-xs"></p>
+          </div>
+        </div>
+        <form data-notify-form novalidate class="flex flex-col gap-4">
+          <div>
+            <label for="notify-email" class="block mb-2 font-semibold text-ink text-sm">${esc(t("البريد الالكتروني"))}</label>
+            <!-- 16px type: iOS zooms the page into any smaller field. -->
+            <input id="notify-email" data-notify-email type="email" inputmode="email" autocomplete="email" dir="ltr"
+                   placeholder="name@example.com" aria-describedby="notify-email-error"
+                   class="notify-input bg-white px-4 border border-divider focus:border-cta rounded-2xl outline-none w-full h-12 text-ink text-base placeholder:text-muted transition-colors" />
+            <p id="notify-email-error" data-notify-error role="alert" hidden class="mt-2 font-semibold text-error text-xs">${esc(t("اكتب بريد إلكتروني صحيح، زي name@example.com"))}</p>
+          </div>
+          <button type="submit" class="bg-cta hover:bg-cta-hover rounded-full w-full h-12 font-semibold text-white text-sm transition-colors">${esc(t("بلغني"))}</button>
+        </form>
+      </div>
+      <div data-notify-done hidden class="flex flex-col items-center gap-2 pt-2 text-center">
+        <span class="notify-done__badge" aria-hidden="true"><span class="w-8 h-8">${ICON_TICK}</span></span>
+        <p class="mt-2 font-bold text-ink text-lg">${esc(t("تمام، سجلنا طلبك!"))}</p>
+        <p data-notify-msg class="text-muted text-sm"></p>
+        <button type="button" data-close class="bg-cta hover:bg-cta-hover mt-4 rounded-full w-full h-12 font-semibold text-white text-sm transition-colors">${esc(t("تم"))}</button>
+      </div>
+    </div>
+    <p data-notify-live role="status" class="sr-only"></p>
+
     <div id="toast-container"></div>`;
   }
 
@@ -2309,6 +2346,7 @@
     pointsRedeem: '[data-sheet="pointsRedeem"]',
     share: '[data-sheet="share"]',
     review: '[data-sheet="review"]',
+    notify: '[data-sheet="notify"]',
   };
   let openEl = null;
 
@@ -2324,6 +2362,7 @@
     if (!el) return;
     if (key === "share") prepareShare(el, trigger);
     if (key === "review") resetReviewForm(el);
+    if (key === "notify") prepareNotify(el, trigger);
     openEl = el;
     el.classList.add("is-open");
     if (backdrop) backdrop.classList.add("is-open");
@@ -2338,6 +2377,16 @@
   }
 
   function closeOverlay() {
+    /* The notify sheet can be opened from a card inside the cart drawer. Close
+       the sheet alone then, so the drawer, and the checkmark on that card, are
+       still there to go back to. */
+    const under = notifyFor && notifyFor.btn.closest(".side-drawer.is-open");
+    if (under && openEl && openEl.matches('[data-sheet="notify"]')) {
+      openEl.classList.remove("is-open");
+      openEl = under;
+      notifyClosed();
+      return;
+    }
     document
       .querySelectorAll(".side-drawer.is-open, .modal-shell.is-open, .bottom-sheet.is-open")
       .forEach((el) => el.classList.remove("is-open"));
@@ -2345,6 +2394,7 @@
     if (backdrop) backdrop.classList.remove("is-open");
     document.body.classList.remove("no-scroll");
     openEl = null;
+    notifyClosed();
   }
 
   /* ---------------------------------------------------------------
@@ -3909,7 +3959,7 @@
      the one question every surface asks, so the cards, the drawer, the cart
      page and the totals all follow it.
 
-     Icons: Hugeicons free set (MIT), PackageOutOfStock + ShoppingCartRemove01.
+     Icons: Hugeicons free set (MIT), PackageOutOfStock, Notification01, Tick02.
      --------------------------------------------------------------- */
   // Dark Roasted Coffee, Dark Roasted with Cardamom, Walnut, Turmeric.
   const SOLD_OUT_IDS = { "3": 1, "6": 1, "12": 1, "14": 1 };
@@ -3917,7 +3967,9 @@
     return !!SOLD_OUT_IDS[String(id)];
   }
   const ICON_OOS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full" aria-hidden="true"><path d="M12 22C11.1818 22 10.4002 21.6708 8.83693 21.0123C4.94564 19.3734 3 18.5539 3 17.1754V7.54234M12 22C12.8182 22 13.5998 21.6708 15.1631 21.0123C19.0544 19.3734 21 18.5539 21 17.1754V7.54234M12 22V12.0292M21 7.54234C21 8.15478 20.1984 8.54152 18.5953 9.315L15.6741 10.7244C13.8712 11.5943 12.9697 12.0292 12 12.0292M21 7.54234C21 6.9299 20.1984 6.54316 18.5953 5.76969L17 5M3 7.54234C3 8.15478 3.80157 8.54152 5.40472 9.315L8.32592 10.7244C10.1288 11.5943 11.0303 12.0292 12 12.0292M3 7.54234C3 6.9299 3.80157 6.54317 5.40472 5.76969L7 5M6 13.0263L8 14.0234"/><path d="M10 2L12 4M12 4L14 6M12 4L10 6M12 4L14 2"/></svg>';
-  const ICON_CART_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full" aria-hidden="true"><path d="M10.5 20.25C10.5 20.6642 10.1642 21 9.75 21C9.33579 21 9 20.6642 9 20.25C9 19.8358 9.33579 19.5 9.75 19.5C10.1642 19.5 10.5 19.8358 10.5 20.25Z"/><path d="M19 20.25C19 20.6642 18.6642 21 18.25 21C17.8358 21 17.5 20.6642 17.5 20.25C17.5 19.8358 17.8358 19.5 18.25 19.5C18.6642 19.5 19 19.8358 19 20.25Z"/><path d="M2 3H2.20664C3.53124 3 4.19354 3 4.6255 3.40221C5.05746 3.80441 5.10464 4.46503 5.19902 5.78626L5.45035 9.30496C5.5924 11.2936 5.66342 12.2879 5.96476 13.0961C6.62531 14.8677 8.08229 16.2244 9.89648 16.757C10.7241 17 11.7267 17 13.7317 17C15.8373 17 16.9129 17 17.7646 16.7416C19.6822 16.1599 21.1828 14.6593 21.7645 12.7417C21.9077 12.2695 21.9716 11.7373 22 11M14 6H5.5"/><path d="M17 3L22 8M17 8L22 3"/></svg>';
+  const ICON_BELL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="notify-bell w-full h-full" aria-hidden="true"><path d="M15.5 18C15.5 19.933 13.933 21.5 12 21.5C10.067 21.5 8.5 19.933 8.5 18"/><path d="M19.2311 18H4.76887C3.79195 18 3 17.208 3 16.2311C3 15.762 3.18636 15.3121 3.51809 14.9803L4.12132 14.3771C4.68393 13.8145 5 13.0514 5 12.2558V9.5C5 5.63401 8.13401 2.5 12 2.5C15.866 2.5 19 5.634 19 9.5V12.2558C19 13.0514 19.3161 13.8145 19.8787 14.3771L20.4819 14.9803C20.8136 15.3121 21 15.762 21 16.2311C21 17.208 20.208 18 19.2311 18Z"/></svg>';
+  // pathLength=1 lets styles.css draw the stroke without knowing its length.
+  const ICON_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="notify-tick w-full h-full" aria-hidden="true"><path pathLength="1" d="M5 14L8.5 17.5L19 6.5"/></svg>';
   function oosTagHTML(cls) {
     return '<span class="oos-tag' + (cls ? " " + cls : "") + '"><span class="oos-tag__ic">' + ICON_OOS + "</span>" + esc(t("نفدت الكمية")) + "</span>";
   }
@@ -5002,25 +5054,156 @@
      Driven off `cart:change`, so a change made in the drawer repaints the
      cards and vice versa.
      --------------------------------------------------------------- */
-  /* Paint or clear the sold-out state on one product card: the tag on the
-     photo and the disabled cart button. The look lives in styles.css under
-     .is-oos. Runtime, not build-time, so every card renderer gets it. */
+  /* Paint the sold-out state on one product card: the tag on the photo, and
+     the cart button turned into the "notify me" bell. The look lives in
+     styles.css under .is-oos. Runtime, not build-time, so every card renderer
+     gets it. The button stops being [data-add-to-cart], so no cart handler can
+     reach it. */
   function syncCardStock(card, addBtn) {
     if (!card.classList.contains("product-widget")) return false;
-    const sold = isSoldOut(card.dataset.id);
-    if (card.classList.contains("is-oos") === sold) return sold;
-    card.classList.toggle("is-oos", sold);
-    const photo = card.querySelector("a");
-    const old = card.querySelector(".oos-tag");
-    if (old) old.remove();
-    if (sold && photo) photo.insertAdjacentHTML("beforeend", oosTagHTML("oos-tag--photo"));
-    if (addBtn) {
-      addBtn.disabled = sold;
-      addBtn.setAttribute("aria-label", sold ? t("نفدت الكمية") : "Add to cart");
-      const glyph = addBtn.querySelector("span");
-      if (glyph) glyph.innerHTML = sold ? ICON_CART_OFF : ICON.cart;
+    if (!isSoldOut(card.dataset.id)) return false;
+    if (!card.classList.contains("is-oos")) {
+      card.classList.add("is-oos");
+      const photo = card.querySelector("a");
+      if (photo) photo.insertAdjacentHTML("beforeend", oosTagHTML("oos-tag--photo"));
+      if (addBtn) {
+        addBtn.removeAttribute("data-add-to-cart");
+        addBtn.setAttribute("data-notify", card.dataset.id);
+        addBtn.classList.remove("bg-cta", "hover:bg-cta-hover", "text-white", "rounded-full", "btn-elevate");
+        addBtn.classList.add("oos-bell");
+        const glyph = addBtn.querySelector("span");
+        if (glyph) {
+          glyph.classList.add("oos-bell__ic");
+          glyph.innerHTML = ICON_BELL + ICON_TICK;
+        }
+      }
     }
-    return sold;
+    // Re-read on every pass, so a language switch reaches the tag as well.
+    const tag = card.querySelector(".oos-tag");
+    if (tag) tag.lastChild.nodeValue = t("نفدت الكمية");
+    paintNotify(card.querySelector("[data-notify]"));
+    return true;
+  }
+
+  /* ---------------------------------------------------------------
+     "Notify me" on a sold-out card (Ahmed, 2026-12-27)
+
+     Signed in: one tap, and the bell turns into a drawn checkmark. We already
+     know who to tell, so there is nothing to ask.
+     Guest: the [data-sheet="notify"] form asks for an email and nothing else,
+     and the same checkmark plays on the card once the sheet closes.
+
+     DEMO like the review sheet: there is no endpoint behind this static build,
+     so nothing is sent. The product ids are kept so the checkmark survives a
+     reload; the email is never stored.
+     --------------------------------------------------------------- */
+  const NOTIFY_KEY = "jaad:notify";
+  let notifyIds = {};
+  try { notifyIds = JSON.parse(localStorage.getItem(NOTIFY_KEY)) || {}; } catch (e) { /* ignore */ }
+  let notifyFor = null;     // { id, name, btn } the sheet is open for
+  let notifyPlay = null;    // id whose checkmark waits for the sheet to close
+
+  function paintNotify(btn) {
+    if (!btn) return;
+    const on = !!notifyIds[btn.getAttribute("data-notify")];
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-label", t(on ? "هنبلغك أول ما يتوفر" : "بلغني لما يتوفر"));
+  }
+
+  function setNotify(id) {
+    notifyIds[id] = 1;
+    try { localStorage.setItem(NOTIFY_KEY, JSON.stringify(notifyIds)); } catch (e) { /* ignore */ }
+  }
+
+  /* Every card for the product turns, the way the cart counters do. */
+  function playNotify(id) {
+    document.querySelectorAll('[data-notify="' + CSS.escape(String(id)) + '"]').forEach((btn) => {
+      paintNotify(btn);
+      btn.classList.add("is-playing");
+      setTimeout(() => btn.classList.remove("is-playing"), 900);
+    });
+    const live = document.querySelector("[data-notify-live]");
+    if (live) live.textContent = t("هنبلغك أول ما يتوفر");
+  }
+
+  function prepareNotify(sheet, btn) {
+    const card = btn.closest("[data-product]");
+    const title = card.querySelector("[data-product-title]");
+    const weight = card.querySelector("[data-product-weight]");
+    const img = card.querySelector("img");
+    notifyFor = { id: btn.getAttribute("data-notify"), name: (title || card).textContent.trim(), btn: btn };
+    sheet.querySelector("[data-notify-name]").textContent = notifyFor.name;
+    sheet.querySelector("[data-notify-weight]").textContent = weight ? weight.textContent.trim() : "";
+    sheet.querySelector("[data-notify-img]").src = img ? img.currentSrc || img.src : "";
+    sheet.querySelector("[data-notify-ask]").hidden = false;
+    sheet.querySelector("[data-notify-done]").hidden = true;
+    notifyError(sheet, false);
+    // Only where focusing does not throw a keyboard over the opening sheet.
+    if (window.matchMedia("(hover: hover)").matches) {
+      setTimeout(() => sheet.querySelector("[data-notify-email]").focus(), 80);
+    }
+  }
+
+  function notifyError(sheet, show) {
+    const input = sheet.querySelector("[data-notify-email]");
+    sheet.querySelector("[data-notify-error]").hidden = !show;
+    if (show) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+
+  function initNotify() {
+    // Delegated throughout: a language switch re-renders the overlay layer.
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-notify]");
+      if (!btn) return;
+      const id = btn.getAttribute("data-notify");
+      if (notifyIds[id]) return;          // already on the list
+      if (Auth.isAuthed()) {
+        setNotify(id);
+        playNotify(id);
+        return;
+      }
+      openOverlay("notify", btn);
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target.matches("[data-notify-email]")) notifyError(e.target.closest("[data-sheet]"), false);
+    });
+    document.addEventListener("submit", (e) => {
+      if (!e.target.matches("[data-notify-form]")) return;
+      e.preventDefault();
+      const sheet = e.target.closest("[data-sheet]");
+      const input = sheet.querySelector("[data-notify-email]");
+      const email = input.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        notifyError(sheet, true);
+        input.focus();
+        return;
+      }
+      setNotify(notifyFor.id);
+      notifyPlay = notifyFor.id;
+      sheet.querySelector("[data-notify-msg]").innerHTML = esc(t("هنبعتلك على [email] أول ما [name] يرجع."))
+        .replace("[email]", () => '<bdi class="font-semibold text-ink break-all">' + esc(email) + "</bdi>")
+        .replace("[name]", () => '<bdi class="font-semibold text-ink">' + esc(notifyFor.name) + "</bdi>");
+      sheet.querySelector("[data-notify-ask]").hidden = true;
+      const done = sheet.querySelector("[data-notify-done]");
+      done.hidden = false;
+      done.querySelector("[data-close]").focus();
+    });
+  }
+
+  /* closeOverlay() calls this: hand focus back to the bell, and play the
+     checkmark now that the card is visible again. */
+  function notifyClosed() {
+    if (!notifyFor) return;
+    const btn = notifyFor.btn;
+    notifyFor = null;
+    if (btn.isConnected) btn.focus({ preventScroll: true });
+    if (notifyPlay) {
+      const id = notifyPlay;
+      notifyPlay = null;
+      setTimeout(() => playNotify(id), 250);
+    }
   }
 
   function syncCardSteppers(scope) {
@@ -10467,6 +10650,7 @@
     initStoryCarousel();
     initReviewFan();
     initReviewForm();
+    initNotify();
     initIconConcepts();
   }
 
