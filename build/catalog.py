@@ -57,6 +57,15 @@ def weight(p):
     return f"{w} جم" if w else ""
 
 
+# EXAMPLE DATA, like SOLD_OUT_IDS in static-export/scripts.js, which it must
+# match: catalog.json carries no stock field yet. Replace both with real stock.
+SOLD_OUT_IDS = {3, 6, 12, 14}
+
+
+def in_stock(p):
+    return p["id"] not in SOLD_OUT_IDS
+
+
 def in_category(api_name, limit=None):
     out = [p for p in PRODUCTS if p["category"] == api_name]
     return out[:limit] if limit else out

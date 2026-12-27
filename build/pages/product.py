@@ -23,7 +23,7 @@ ours — same rule as the branch phone numbers.
 import re
 from html import unescape
 
-from catalog import PRODUCTS, e, in_category, money, rail_products, title, weight
+from catalog import in_stock, PRODUCTS, e, in_category, money, rail_products, title, weight
 from components import (
     ICON, accordion, best_seller_badge, button, carousel, page, page_header,
     points_callout, product_card, product_gallery, price_sticker, qty_stepper,
@@ -309,7 +309,8 @@ def _render(p):
         if on_sale else ""
     )
 
-    similar = [x for x in in_category(p["category"]) if x["id"] != p["id"]][:10]
+    # "You may also like" never offers a sold-out product (Ahmed, 2026-12-27).
+    similar = [x for x in in_category(p["category"]) if x["id"] != p["id"] and in_stock(x)][:10]
     more = rail_products("Nuts", "Coffee", limit=10)
 
     # Description: the hero's curated paragraph, or the client's own Arabic
@@ -558,11 +559,18 @@ def _render(p):
               </button>
             </div>
 
+            <!-- While the columns are stacked (below lg) the related list sits
+                 HERE, right after the buy row (Ahmed, 2026-12-27): under the
+                 gallery it came before the product's own name and price. The
+                 other two copies are hidden at those widths by .story-fb-* in
+                 styles.css. -->
+            <div class="story-fb-stacked lg:hidden">{related_list}</div>
+
             <!-- Divider between the CTA and the product specs below it. It is a
                  plain flex child, so it sits inside the card's own p-6/xl:p-8
                  padding and lines up with every other row rather than bleeding
                  to the card edges (Ahmed, 2026-07-29). -->
-            <div class="border-divider border-t" role="separator"></div>
+            <div class="hidden lg:block border-divider border-t" role="separator"></div>
 
             {trust_html}
 
