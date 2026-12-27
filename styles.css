@@ -6406,3 +6406,90 @@ button[data-sticky-step]:active { transform: scale(0.88); }
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   OUT OF STOCK (Ahmed, 2026-12-27: option A, the corner tag)
+   ==========================================================================
+   One tag, one grey, everywhere a sold-out product shows: the product cards,
+   the cart drawer and the cart page. Neutral in all three palettes, like
+   .badge-neutral, so the coloured price tags only mark what can be bought.
+   The state is painted by syncCardStock() and cartLineHTML() in scripts.js. */
+.oos-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding-inline: 8px 12px; /* the icon side sits tighter, so the pair looks centred */
+  border: 1px solid #C1C3C6;
+  border-radius: 999px;
+  background: #fff;
+  color: #333;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.oos-tag__ic { width: 16px; height: 16px; flex: none; }
+.oos-tag--photo { position: absolute; z-index: 2; top: 8px; inset-inline-start: 8px; }
+@container pcard (min-width: 240px) {
+  .oos-tag--photo { top: 12px; inset-inline-start: 12px; height: 32px; font-size: 14px; line-height: 20px; }
+}
+
+/* !important: the image fade-in ends every photo at full opacity. */
+.is-oos img { opacity: 0.5 !important; }
+.is-oos h3 a,
+.is-oos .oos-name { color: #595959; }
+/* html[data-btn] outranks the palette sheets, as .price-sticker does above. */
+html .is-oos .price-sticker,
+html[data-btn] .is-oos .price-sticker {
+  background-color: #EDEDEB !important;
+  color: #595959 !important;
+  box-shadow: 3px 5px 0 #CFCFCB !important;
+}
+html .is-oos[data-cart-line] .price-sticker,
+html .product-widget--sm.is-oos .price-sticker { box-shadow: 2px 3px 0 #CFCFCB !important; }
+
+html .is-oos button[data-add-to-cart]:disabled,
+html[data-btn] .is-oos button[data-add-to-cart]:disabled {
+  background: #EDEDEB !important;
+  border: 1px solid #CFCFCB;
+  color: #767676 !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Cart drawer and cart page */
+.oos-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #F4F4F2;
+  color: #414141;
+  font-size: 14px;
+  line-height: 20px;
+}
+.oos-notice__ic { width: 20px; height: 20px; flex: none; }
+.oos-remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #C1C3C6;
+  border-radius: 16px; /* the site's button corner */
+  background: #fff;
+  color: #333;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+@media (min-width: 640px) { .oos-remove { width: auto; padding-inline: 12px; } }
+.oos-remove:hover { background: #F4F4F2; }
