@@ -11,14 +11,15 @@ What differs per page is only what we genuinely have per product:
   * name, prices, gallery, sizes, badge, social proof — catalog.json fields,
     all fetched
   * description — the client's own Arabic `short_description`
-    (`descAr`, fetched by build/fetch_descriptions.py); omitted when absent
+    (`descAr`, fetched by build/fetch_descriptions.py); when absent, our DRAFT
+    line from build/descriptions.py
   * the "الفوائد" accordion — the client's own Arabic `description` HTML
     (`descHtmlAr`, same scraper), sanitised down to lists and emphasis
 
 The hero keeps its hand-curated copy (translated from the client's English,
-flagged in DESIGN-NOTES); nothing else gets invented prose. A product the
-client never wrote copy for renders without a description rather than with
-ours — same rule as the branch phone numbers.
+flagged in DESIGN-NOTES). The other products carry in-house DRAFT copy, short
+and long, at Ahmed's request (2026-12-28), pending Jaad's sign-off: see
+build/descriptions.py for what that copy may and may not claim.
 """
 import re
 from html import unescape
@@ -30,6 +31,7 @@ from components import (
     rating, reviews_empty, reviews_fan, size_chips, sold_proof, specs_block, bundle_item, section_heading,
     scene_image,
 )
+from descriptions import long_description, short_description
 
 SLUG = "product.html"
 
@@ -298,6 +300,29 @@ def _story_html(p):
       </section>"""
 
 
+def _long_desc_html(p):
+    """The long description, White version only (Ahmed, 2026-12-28).
+
+    The short paragraph near the title stays where it is; this is the fuller
+    read further down the card. Same cream panel as the specs strip above it.
+    styles.css shows it under html[data-img="plain"] and hides it in the
+    Creative version. A <div>, not a <section>: scripts.js gives every section
+    its own scroll fade, and this already sits inside one that fades.
+    Copy is DRAFT, see descriptions.py.
+    """
+    copy = long_description(p)
+    if not copy:
+        return ""
+    heading, paras, points = copy
+    paras_html = "".join(f"\n                <p>{e(t)}</p>" for t in paras)
+    points_html = "".join(f"\n                  <li>{e(t)}</li>" for t in points)
+    return f"""<div data-long-desc class="long-desc bg-cream p-5 xl:p-6 rounded-2xl">
+                <h2 class="font-bold text-heading">{e(heading)}</h2>{paras_html}
+                <ul>{points_html}
+                </ul>
+              </div>"""
+
+
 def _render(p):
     hero = p["id"] == _hero()["id"]
     story_on = True  # rolled out to every product (each SKU has its own cutout)
@@ -313,11 +338,12 @@ def _render(p):
     similar = [x for x in in_category(p["category"]) if x["id"] != p["id"] and in_stock(x)][:10]
     more = rail_products("Nuts", "Coffee", limit=10)
 
-    # Description: the hero's curated paragraph, or the client's own Arabic
-    # short_description. No fallback prose — absence is honest, filler is not.
-    desc = DESCRIPTION if hero else _plain(p.get("descAr"))
+    # Short description: the hero's curated paragraph, then the client's own
+    # Arabic short_description, then our DRAFT line from descriptions.py (Ahmed,
+    # 2026-12-28). The client's copy wins as soon as the catalogue carries it.
+    desc = DESCRIPTION if hero else (_plain(p.get("descAr")) or short_description(p))
     desc_html = (
-        f'<p class="text-neutral-800 text-base leading-8">{e(desc)}</p>' if desc else ""
+        f'<p data-short-desc class="text-neutral-800 text-base leading-8">{e(desc)}</p>' if desc else ""
     )
 
     # Accordion: IDENTICAL on every product now (Ahmed, 2026-08-02) — the same
@@ -593,6 +619,9 @@ def _render(p):
                    taller than 24 so nothing moves. -->
               <button type="button" data-open="location" class="inline-flex items-center min-h-6 font-semibold text-cta text-sm underline">تغيير المنطقة</button>
             </div>
+
+            <!-- LONG DESCRIPTION, White version only: see _long_desc_html. -->
+            {_long_desc_html(p)}
 
             <!-- In white-image mode on the story product these give way to the
                  scroll story below; scene mode keeps them here. -->

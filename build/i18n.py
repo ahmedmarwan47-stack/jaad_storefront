@@ -46,6 +46,8 @@ translated because they are also section headings.
 import json
 import os
 
+import descriptions
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXPORT = os.path.join(os.path.dirname(HERE), "static-export")
 
@@ -909,6 +911,7 @@ def build_dictionary():
     text.update(_catalog_names())
     text.update(COPY)
     text.update(COPY2)
+    text.update(descriptions.dictionary())  # long product descriptions (draft)
     text.update(CHROME)
     text.update(UI)  # our own UI wins any collision with scraped copy
 

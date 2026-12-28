@@ -34,7 +34,7 @@
          ([hidden] !important, the focus ring re-armed over `outline-none`,
          the sticky-nav selector). Reverse these two and they stop working. -->
     <link rel="stylesheet" href="tailwind.css?v=3593da76" />
-    <link rel="stylesheet" href="styles.css?v=78bcb2f8" />
+    <link rel="stylesheet" href="styles.css?v=b5ba6f82" />
     <!-- The client's 3D leaf mark as the tab icon (Ahmed, 2026-08-05) — the
          same spec-leaf.png the mega-panel bullets and product benefits use, so
          the favicon is a recognisable brand glyph rather than the white
@@ -45,7 +45,7 @@
          always defined window.JAAD_I18N by the time scripts.js boots and
          merges it. A plain script rather than a fetch, so the language switch
          still works from file://. -->
-    <script defer src="i18n-en.js?v=7bc7fda5"></script>
+    <script defer src="i18n-en.js?v=a783712b"></script>
     <script defer src="scripts.js?v=df28107d"></script>
   </head>
   <body data-page="product" data-path="/product" class="antialiased bg-white">
@@ -270,7 +270,7 @@
                 <span class="inline-flex items-center gap-2"><span aria-hidden="true" class="bg-divider w-px h-4"></span><span class="badge-neutral inline-flex items-center gap-1 bg-mint px-2.5 py-0.5 rounded-full font-bold text-ink-800 text-xs"><img src="images/jaad/icons/points-3d.png" alt="" class="w-4 h-4 shrink-0 object-contain" /><span>اكسب <span class="latin">65</span> نقطة</span></span></span>
               </div>
             </div>
-            
+            <p data-short-desc class="text-neutral-800 text-base leading-8">عين جمل بمذاق غني ومرارة خفيفة، يتناغم مع العسل والتمر.</p>
 
             
 
@@ -419,6 +419,18 @@
                    taller than 24 so nothing moves. -->
               <button type="button" data-open="location" class="inline-flex items-center min-h-6 font-semibold text-cta text-sm underline">تغيير المنطقة</button>
             </div>
+
+            <!-- LONG DESCRIPTION, White version only: see _long_desc_html. -->
+            <div data-long-desc class="long-desc bg-cream p-5 xl:p-6 rounded-2xl">
+                <h2 class="font-bold text-heading">طابع غني ومختلف</h2>
+                <p>لعين الجمل مذاق غني مع مرارة خفيفة تميزه عن باقي المكسرات. يتناغم مع العسل والتمر والجبن، ويعطي الكيك والحلويات قواماً أجمل.</p>
+                <p>قدّم المكسرات للضيوف أو احتفظ بعبوة قريبة منك خلال اليوم، واحفظها محكمة الغلق بعيداً عن الرطوبة والحرارة لتبقى القرمشة كما هي.</p>
+                <ul>
+                  <li>مذاق غني بمرارة خفيفة</li>
+                  <li>يتناغم مع العسل والتمر</li>
+                  <li>مناسب للتسالي والخبز</li>
+                </ul>
+              </div>
 
             <!-- In white-image mode on the story product these give way to the
                  scroll story below; scene mode keeps them here. -->
