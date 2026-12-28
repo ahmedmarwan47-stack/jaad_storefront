@@ -3912,6 +3912,19 @@ html[dir="rtl"] .hero-pic--ar-desktop { display: block; }
 html[data-img="plain"] .product-story { display: block; height: 340vh; background: #fff; }
 html[data-img="plain"] .product-story-faq { display: block; padding: 2rem 0 4rem; }
 html[data-img="plain"] .story-host [data-buy-extras] { display: none; }
+/* Long description (Ahmed, 2026-12-28): White version only. The Creative
+   version keeps the benefits / storage / FAQ accordions in this spot instead. */
+.long-desc { display: none; }
+html[data-img="plain"] .long-desc { display: block; }
+.long-desc h2 { font-size: 18px; line-height: 28px; }
+.long-desc p { margin-top: 8px; font-size: 16px; line-height: 28px; color: #333; }
+.long-desc ul {
+  display: flex; flex-direction: column; gap: 8px;
+  margin-top: 16px; padding-inline-start: 20px; list-style: disc;
+  font-size: 16px; line-height: 24px; color: #333;
+}
+.long-desc li::marker { color: #29612F; }
+@media (min-width: 1280px) { .long-desc h2 { font-size: 20px; } }
 /* Frequently-bought placement per mode (Ahmed, 2026-08-19): the scene version
    keeps it UNDER the gallery; the white/story version moves it into the RIGHT
    column so it reads as part of the content the packshot detaches after. */
